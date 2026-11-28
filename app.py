@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request
 import requests
 import time
 import os
+import math
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -192,7 +193,59 @@ last_google_sheet_send = 0
 # POWER HISTORY
 # =========================================================
 
+# =========================================================
+# POWER HISTORY
+# =========================================================
+
 power_history = []
+
+# 60 titik × 10 detik = sekitar 10 menit
+MAX_POWER_HISTORY = 60
+
+
+def update_power_history(data):
+    """
+    Menyimpan total active power dari setiap paket MQTT
+    untuk kebutuhan grafik realtime.
+
+    Data PZEM:
+        total_power = Watt
+
+    Data untuk Chart.js:
+        value = kW
+    """
+
+    raw_power = data.get("total_power")
+
+    try:
+        power_watt = float(raw_power)
+    except (TypeError, ValueError):
+        return
+
+    # Jangan simpan nilai NaN / infinity
+    if not math.isfinite(power_watt):
+        return
+
+    # Ambil jam dari timestamp ESP32
+    timestamp = str(data.get("timestamp") or "")
+    parts = timestamp.split()
+
+    if parts:
+        time_label = parts[-1]
+    else:
+        time_label = time.strftime("%H:%M:%S")
+
+    # Konversi Watt → kW
+    power_kw = power_watt / 1000
+
+    power_history.append({
+        "time": time_label,
+        "value": round(power_kw, 3)
+    })
+
+    # Batasi history agar tidak terus membesar
+    if len(power_history) > MAX_POWER_HISTORY:
+        del power_history[:-MAX_POWER_HISTORY]
 
 # =========================================================
 # LOAD PROFILE
@@ -490,7 +543,8 @@ def receive_mqtt_data():
     # Hitung field turunan: sampling interval, last packet,
     # load state, shift, system status
     latest_data.update(build_dashboard_fields(data))
-
+    # Simpan snapshot power untuk realtime chart
+    update_power_history(data)
 
     print("====================================")
     print("DATA MQTT MASUK KE FLASK")
