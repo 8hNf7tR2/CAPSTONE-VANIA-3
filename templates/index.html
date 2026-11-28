@@ -19,89 +19,75 @@
 <aside class="sidebar">
 
     <div class="brand">
-        <div class="brand-icon"></div>
+        <div class="brand-mark">⚡</div>
 
-        <h2>
-            SMART POWER<br>
-            MONITORING
-        </h2>
+        <div class="brand-text">
+            <h2>SMART POWER</h2>
+            <span>MONITORING</span>
+        </div>
     </div>
 
     <nav class="menu">
 
-    <a href="#dashboard" class="menu-item active">
-        Dashboard
-    </a>
+        <div class="menu-section-title">
+            MAIN
+        </div>
 
-    <a href="#realtime" class="menu-item">
-        ◉ Realtime Monitoring
-    </a>
+        <a href="#dashboard" class="menu-item active">
+            <span class="menu-icon">▦</span>
+            <span>Dashboard</span>
+        </a>
 
-    <a href="#historical" class="menu-item">
-        ▥ Historical Data
-    </a>
-    <a href="/load-mapping" class="menu-item">
-    Load Mapping
-    </a>
-    {# Menu Energy Analysis disembunyikan sementara. Hapus pembuka dan penutup komentar ini untuk menampilkan lagi.
-<a href="#energy-analysis" class="menu-item">
-        ⚡ Energy Analysis
-    </a>
-#}
+        <a href="#realtime" class="menu-item">
+            <span class="menu-icon">◉</span>
+            <span>Realtime Monitoring</span>
+        </a>
 
-    <!-- ========================= -->
-    <!-- AI ANALYTICS -->
-    <!-- ========================= -->
+        <a href="#historical" class="menu-item">
+            <span class="menu-icon">▤</span>
+            <span>Historical Data</span>
+        </a>
 
-    <div class="menu-section-title">
-        AI ANALYTICS
-    </div>
-
-    <a href="/anomaly" class="menu-item">
-        △ Anomaly Detection
-    </a>
-
-    <a href="/prediction" class="menu-item">
-        ↗ Load Prediction
-    </a>
-
-    <a href="classification" class="menu-item">
-        ◇ Load Classification
-    </a>
+        <a href="/load-mapping" class="menu-item">
+            <span class="menu-icon">⌁</span>
+            <span>Load Mapping</span>
+        </a>
 
 
-    {# Menu System Status, Reports, Settings disembunyikan sementara. Hapus pembuka dan penutup komentar ini untuk menampilkan lagi.
-<a href="#" class="menu-item">
-        ◇ System Status
-    </a>
+        <div class="menu-section-title analytics-title">
+            AI ANALYTICS
+        </div>
 
-    <a href="#" class="menu-item">
-        ▤ Reports
-    </a>
+        <a href="/anomaly" class="menu-item">
+            <span class="menu-icon">△</span>
+            <span>Anomaly Detection</span>
+        </a>
 
-    <a href="#" class="menu-item">
-        ⚙ Settings
-    </a>
-#}
+        <a href="/prediction" class="menu-item">
+            <span class="menu-icon">↗</span>
+            <span>Load Prediction</span>
+        </a>
 
-</nav>
+        <a href="/classification" class="menu-item">
+            <span class="menu-icon">◇</span>
+            <span>Load Classification</span>
+        </a>
+
+    </nav>
+
 
     <div class="gateway-box">
 
-        <div>
+        <div class="gateway-title">
             <span class="online-dot"></span>
-            SDP LINE 14 GATEWAY
+            <span>SDP LINE 14</span>
         </div>
 
-        <br>
-
-        <div style="color:#39e785;">
+        <div class="gateway-status">
             Gateway Online
         </div>
 
-        <br>
-
-        <div style="text-align:center;">
+        <div class="gateway-version">
             v1.0.0
         </div>
 
@@ -109,54 +95,68 @@
 
 </aside>
 
-
-
-
+    
 <main class="main">
 
     <!-- HEADER -->
 
     <header class="header">
 
-        <div class="header-title">
+    <div class="header-title">
 
-            <h1>SMART POWER MONITORING</h1>
-
-            <h2>SDP LINE 14 - GUDANG BARU</h2>
-
-            <p>PT. Roda Pasifik Mandiri</p>
-
+        <div class="header-eyebrow">
+            SMART POWER MONITORING
         </div>
 
+        <h1>
+            SDP LINE 14
+            <span>· GUDANG BARU</span>
+        </h1>
 
-        <div class="header-right">
+        <p>
+            PT. Roda Pasifik Mandiri
+        </p>
 
-            <div class="system-online">
+    </div>
 
-                <strong>
-                    <span class="online-dot"></span>
-                    SYSTEM ONLINE
-                </strong>
 
-                <br>
+    <div class="header-right">
 
-                Last Update
+        <div class="system-online">
 
-                <br>
-
-                03 Sep 2026 • 14:32:16
-
+            <div class="online-status">
+                <span class="online-dot"></span>
+                <strong>SYSTEM ONLINE</strong>
             </div>
 
+            <div class="last-update-label">
+                Last Update
+            </div>
 
-            <div class="logo-container">
+            <div
+                class="last-update-value"
+                id="header-last-update">
+                --
+            </div>
 
-                <div class="logo-container">
-                <img src="{{ url_for('static', filename='images/logo_rpm.png') }}" alt="logo_rpm" width="50">
-                <img src="{{ url_for('static', filename='images/logo_unnes.png') }}" alt="logo_unnes" width="50">
         </div>
 
-    </header>
+
+        <div class="logo-container">
+
+            <img
+                src="{{ url_for('static', filename='images/logo_rpm.png') }}"
+                alt="PT Roda Pasifik Mandiri">
+
+            <img
+                src="{{ url_for('static', filename='images/logo_unnes.png') }}"
+                alt="Universitas Negeri Semarang">
+
+        </div>
+
+    </div>
+
+</header>
 
 
     <!-- CONTENT -->
