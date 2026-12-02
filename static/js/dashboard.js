@@ -968,3 +968,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+// =========================================================
+// MOBILE SIDEBAR
+// =========================================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sidebar =
+        document.querySelector(".sidebar");
+
+    const toggle =
+        document.getElementById("mobile-menu-toggle");
+
+
+    if (!sidebar || !toggle) {
+        return;
+    }
+
+
+    toggle.addEventListener("click", function () {
+
+        sidebar.classList.toggle("mobile-open");
+
+    });
+
+
+    // Tutup sidebar setelah memilih menu
+    sidebar
+        .querySelectorAll(".menu-item")
+        .forEach(item => {
+
+            item.addEventListener("click", function () {
+
+                sidebar.classList.remove(
+                    "mobile-open"
+                );
+
+            });
+
+        });
+
+});

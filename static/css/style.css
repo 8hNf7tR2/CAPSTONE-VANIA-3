@@ -1744,3 +1744,768 @@ html {
     }
 
 }
+
+/* =========================================================
+   DASHBOARD V2 - CHART SECTION
+========================================================= */
+
+
+/* =========================
+   CHART GRID
+========================= */
+
+.charts-grid {
+    display: grid;
+
+    grid-template-columns: 1.15fr 0.85fr;
+
+    gap: 14px;
+
+    margin-top: 14px;
+}
+
+
+/* =========================
+   CHART CARD
+========================= */
+
+.charts-grid > .card {
+    padding: 18px 18px 14px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e4e8;
+
+    border-radius: 13px;
+
+    box-shadow:
+        0 2px 8px rgba(24, 24, 27, 0.035);
+}
+
+
+/* =========================
+   CHART TITLE
+========================= */
+
+.chart-title {
+    margin: 0 0 14px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+
+    color: #27272a;
+}
+
+
+/* =========================
+   CHART WRAPPER
+========================= */
+
+.chart-wrapper {
+    position: relative;
+
+    width: 100%;
+
+    height: 245px;
+}
+
+
+/* =========================
+   CHART CANVAS
+========================= */
+
+.chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* =========================
+   BOTTOM GRID
+========================= */
+
+.bottom-grid {
+    display: grid;
+
+    grid-template-columns:
+        1.15fr
+        1fr
+        1fr;
+
+    gap: 14px;
+
+    margin-top: 14px;
+}
+
+
+/* =========================
+   BOTTOM CARD
+========================= */
+
+.bottom-grid > .card {
+    padding: 18px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e4e8;
+
+    border-radius: 13px;
+
+    box-shadow:
+        0 2px 8px rgba(24, 24, 27, 0.035);
+}
+
+
+/* =========================
+   SECTION TITLE
+========================= */
+
+.section-title {
+    margin: 0 0 15px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+
+    color: #27272a;
+}
+
+
+/* =========================
+   STATUS ROW
+========================= */
+
+.status-row,
+.energy-row {
+    min-height: 34px;
+
+    padding: 7px 0;
+
+    border-bottom: 1px solid #f0f0f1;
+
+    font-size: 10px;
+
+    color: #71717a;
+}
+
+.status-row:last-child,
+.energy-row:last-child {
+    border-bottom: none;
+}
+
+.status-row strong,
+.energy-row strong {
+    color: #27272a;
+
+    font-size: 11px;
+
+    font-weight: 700;
+}
+
+
+/* =========================
+   EVENT EMPTY STATE
+========================= */
+
+.event-empty {
+    padding: 28px 10px;
+
+    text-align: center;
+
+    font-size: 10px;
+
+    color: #a1a1aa;
+}
+
+
+/* =========================
+   MOBILE / TABLET
+========================= */
+
+@media (max-width: 1000px) {
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-wrapper {
+        height: 220px;
+    }
+
+}
+
+/* =========================================================
+   MOBILE NAVIGATION
+========================================================= */
+
+.mobile-topbar {
+    display: none;
+}
+
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    /* -----------------------------------------
+       PAGE
+    ----------------------------------------- */
+
+    body {
+        overflow-x: hidden;
+    }
+
+
+    .main {
+        margin-left: 0;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+
+    /* -----------------------------------------
+       SIDEBAR
+    ----------------------------------------- */
+
+    .sidebar {
+        width: 250px;
+
+        transform: translateX(-100%);
+
+        transition:
+            transform 0.25s ease;
+
+        box-shadow:
+            8px 0 30px rgba(24, 24, 27, 0.12);
+    }
+
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+
+    /* -----------------------------------------
+       MOBILE TOPBAR
+    ----------------------------------------- */
+
+    .mobile-topbar {
+
+        position: sticky;
+
+        top: 0;
+
+        z-index: 90;
+
+        height: 64px;
+
+        padding: 0 16px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        background: #ffffff;
+
+        border-bottom: 1px solid #e7e4e8;
+    }
+
+
+    .mobile-brand {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 9px;
+    }
+
+
+    .mobile-brand-mark {
+
+        width: 34px;
+        height: 34px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 9px;
+
+        background: #fce7f3;
+
+        color: #e83e8c;
+
+        font-size: 16px;
+    }
+
+
+    .mobile-brand strong {
+
+        display: block;
+
+        font-size: 11px;
+
+        line-height: 1.1;
+
+        color: #18181b;
+    }
+
+
+    .mobile-brand span {
+
+        display: block;
+
+        margin-top: 2px;
+
+        font-size: 8px;
+
+        font-weight: 700;
+
+        letter-spacing: 0.8px;
+
+        color: #a1a1aa;
+    }
+
+
+    .mobile-menu-toggle {
+
+        width: 38px;
+        height: 38px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border: 1px solid #e7e4e8;
+
+        border-radius: 9px;
+
+        background: #ffffff;
+
+        color: #27272a;
+
+        font-size: 19px;
+
+        cursor: pointer;
+    }
+
+
+    .mobile-menu-toggle:active {
+
+        background: #fce7f3;
+
+        color: #e83e8c;
+    }
+
+
+    /* -----------------------------------------
+       HEADER
+    ----------------------------------------- */
+
+    .header {
+
+        min-height: auto;
+
+        padding: 18px 16px;
+
+        align-items: flex-start;
+
+        gap: 14px;
+    }
+
+
+    .header-title {
+
+        min-width: 0;
+    }
+
+
+    .header-eyebrow {
+
+        font-size: 8px;
+
+        letter-spacing: 1px;
+
+        margin-bottom: 4px;
+    }
+
+
+    .header-title h1 {
+
+        font-size: 18px;
+
+        line-height: 1.25;
+    }
+
+
+    .header-title p {
+
+        margin-top: 5px;
+
+        font-size: 9px;
+    }
+
+
+    .header-right {
+
+        display: none;
+    }
+
+
+    /* -----------------------------------------
+       CONTENT
+    ----------------------------------------- */
+
+    .content {
+
+        padding: 14px 12px 24px;
+    }
+
+
+    /* -----------------------------------------
+       TOP GRID
+    ----------------------------------------- */
+
+    .top-grid {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+
+    /* -----------------------------------------
+       KPI
+    ----------------------------------------- */
+
+    .kpi-area {
+
+        order: -1;
+
+        gap: 12px;
+    }
+
+
+    .kpi-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+
+    .kpi-card {
+
+        min-height: 120px;
+
+        padding: 15px;
+    }
+
+
+    .kpi-title {
+
+        font-size: 9px;
+
+        letter-spacing: 0.6px;
+    }
+
+
+    .kpi-icon {
+
+        width: 30px;
+        height: 30px;
+
+        margin-top: 6px;
+
+        font-size: 14px;
+    }
+
+
+    .kpi-value {
+
+        font-size: 22px;
+
+        overflow-wrap: anywhere;
+    }
+
+
+    .kpi-unit {
+
+        font-size: 9px;
+    }
+
+
+    /* -----------------------------------------
+       OPERATION
+    ----------------------------------------- */
+
+    .operation {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 14px;
+
+        padding: 15px;
+    }
+
+
+    .operation-item {
+
+        padding: 0;
+
+        border-right: none;
+    }
+
+
+    .operation-item:first-child {
+
+        grid-column: 1 / -1;
+
+        padding-left: 0;
+
+        padding-bottom: 10px;
+
+        border-bottom: 1px solid #eeeef0;
+    }
+
+
+    .operation-label {
+
+        font-size: 8px;
+    }
+
+
+    .operation-value {
+
+        font-size: 12px;
+    }
+
+
+    .production {
+
+        font-size: 14px;
+    }
+
+
+    /* -----------------------------------------
+       PHASE
+    ----------------------------------------- */
+
+    .phase-container {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .phase {
+
+        padding: 17px 16px;
+
+        border-right: none;
+
+        border-bottom: 1px solid #eeeef0;
+    }
+
+
+    .phase:last-child {
+
+        border-bottom: none;
+    }
+
+
+    .phase-title {
+
+        margin-bottom: 7px;
+
+        font-size: 10px;
+    }
+
+
+    .measurement {
+
+        padding: 9px 0;
+    }
+
+
+    .measurement > span {
+
+        font-size: 10px;
+    }
+
+
+    .measurement strong {
+
+        font-size: 15px;
+    }
+
+
+    .measurement small {
+
+        font-size: 8px;
+    }
+
+
+    /* -----------------------------------------
+       CHARTS
+    ----------------------------------------- */
+
+    .charts-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+        margin-top: 12px;
+    }
+
+
+    .chart-title {
+
+        font-size: 11px;
+
+        margin-bottom: 10px;
+    }
+
+
+    .chart-wrapper {
+
+        height: 220px;
+
+        min-width: 0;
+    }
+
+
+    /* -----------------------------------------
+       BOTTOM SECTION
+    ----------------------------------------- */
+
+    .bottom-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+        margin-top: 12px;
+    }
+
+
+    .card {
+
+        border-radius: 12px;
+
+        box-shadow:
+            0 2px 8px rgba(24, 24, 27, 0.035);
+    }
+
+
+    .section-title {
+
+        font-size: 11px;
+
+        margin-bottom: 14px;
+    }
+
+
+    /* -----------------------------------------
+       EVENT / STATUS / ENERGY
+    ----------------------------------------- */
+
+    .status-row,
+    .energy-row {
+
+        min-height: 38px;
+
+        font-size: 10px;
+    }
+
+
+    /* -----------------------------------------
+       CHART CANVAS
+    ----------------------------------------- */
+
+    canvas {
+
+        max-width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL PHONE
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .content {
+
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+
+    .kpi-grid {
+
+        gap: 8px;
+    }
+
+
+    .kpi-card {
+
+        min-height: 112px;
+
+        padding: 13px;
+    }
+
+
+    .kpi-value {
+
+        font-size: 20px;
+    }
+
+
+    .kpi-title {
+
+        font-size: 8px;
+    }
+
+
+    .chart-wrapper {
+
+        height: 200px;
+    }
+
+}
