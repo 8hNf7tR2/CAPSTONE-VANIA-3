@@ -20,3 +20,8 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# SQLite database
+instance/*.db
+instance/*.db-wal
+instance/*.db-shm

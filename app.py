@@ -3,6 +3,8 @@ import requests
 import time
 import os
 import math
+import sqlite3
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -42,9 +44,50 @@ SAMPLING_INTERVAL = 10
 CONNECTION_LOST_TIMEOUT = 20
 OFFLINE_TIMEOUT = 60
 
-# Jadwal shift belum ditentukan dari data sistem
-SHIFT_LABEL = "N/A"
+# =========================================================
+# SHIFT CONFIGURATION
+# =========================================================
 
+# Zona waktu Indonesia Barat
+WIB = timezone(timedelta(hours=7))
+
+
+def get_current_shift(now=None):
+    """
+    Menentukan status operasional berdasarkan jadwal perusahaan.
+    Semua perhitungan menggunakan WIB.
+    """
+
+    if now is None:
+        now = datetime.now(WIB)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=WIB)
+    else:
+        now = now.astimezone(WIB)
+
+    day = now.weekday()
+    current_minutes = now.hour * 60 + now.minute
+
+    # Minggu
+    if day == 6:
+        return "Libur"
+
+    # Shift pagi: Senin-Sabtu, 07.10-12.00
+    if 430 <= current_minutes < 720:
+        return "Shift 1"
+
+    # Istirahat: 12.00-13.00
+    if 720 <= current_minutes < 780:
+        return "Istirahat"
+
+    # Batas akhir operasional
+    closing_time = 1080 if day <= 4 else 870
+
+    # Shift siang
+    if 780 <= current_minutes < closing_time:
+        return "Shift 1"
+
+    return "Di luar jam kerja"
 
 # =========================================================
 # DATA TERBARU
@@ -91,7 +134,7 @@ latest_data = {
     "sampling_interval": SAMPLING_INTERVAL,
     "last_packet": "--",
     "load_state": "--",
-    "shift": SHIFT_LABEL,
+    "shift": get_current_shift(),
     "system_status": "Waiting"
 }
 
@@ -175,7 +218,7 @@ def build_dashboard_fields(data):
         "sampling_interval": SAMPLING_INTERVAL,
         "last_packet": last_packet,
         "load_state": load_state,
-        "shift": SHIFT_LABEL,
+        "shift": get_current_shift(),
         "system_status": "Normal" if any_phase_valid else "Data Error"
     }
 
@@ -197,24 +240,117 @@ last_google_sheet_send = 0
 # POWER HISTORY
 # =========================================================
 
-power_history = []
-
 # 60 titik × 10 detik = sekitar 10 menit
 MAX_POWER_HISTORY = 60
 
+# Lokasi database:
+# - Lokal: instance/power_history.db
+# - Railway: set DB_PATH=/data/power_history.db setelah Volume dibuat
+DEFAULT_DB_PATH = Path(__file__).resolve().parent / "instance" / "power_history.db"
+DB_PATH = Path(os.getenv("DB_PATH") or str(DEFAULT_DB_PATH)).expanduser()
+
+power_history = []
+
+
+def get_power_db_connection():
+    """Membuka koneksi SQLite baru untuk satu operasi database."""
+    connection = sqlite3.connect(str(DB_PATH), timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA busy_timeout = 10000")
+    return connection
+
+
+def init_power_history_db():
+    """Membuat folder, tabel, dan index Power History jika belum ada."""
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    connection = get_power_db_connection()
+    try:
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA synchronous = NORMAL")
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS power_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                time_label TEXT NOT NULL,
+                value_kw REAL NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_power_history_id
+            ON power_history (id DESC)
+        """)
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def save_power_history_record(timestamp, time_label, power_kw):
+    """Menyimpan satu titik dan mempertahankan maksimal 60 record."""
+    connection = get_power_db_connection()
+    try:
+        connection.execute("""
+            INSERT INTO power_history (timestamp, time_label, value_kw)
+            VALUES (?, ?, ?)
+        """, (timestamp, time_label, power_kw))
+
+        connection.execute("""
+            DELETE FROM power_history
+            WHERE id NOT IN (
+                SELECT id
+                FROM power_history
+                ORDER BY id DESC
+                LIMIT ?
+            )
+        """, (MAX_POWER_HISTORY,))
+
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def load_power_history(limit=MAX_POWER_HISTORY):
+    """Memuat titik terbaru dari SQLite dalam urutan waktu lama ke baru."""
+    connection = get_power_db_connection()
+    try:
+        rows = connection.execute("""
+            SELECT time_label, value_kw
+            FROM power_history
+            ORDER BY id DESC
+            LIMIT ?
+        """, (limit,)).fetchall()
+
+        rows = list(reversed(rows))
+        return [
+            {
+                "time": row["time_label"],
+                "value": round(float(row["value_kw"]), 3)
+            }
+            for row in rows
+        ]
+    finally:
+        connection.close()
+
+
+# Inisialisasi dan pulihkan histori ketika Flask mulai.
+try:
+    init_power_history_db()
+    power_history = load_power_history()
+    print(
+        f"POWER HISTORY: {len(power_history)} titik berhasil dipulihkan "
+        f"dari {DB_PATH}"
+    )
+except (sqlite3.Error, OSError) as error:
+    # Kegagalan SQLite tidak boleh menghentikan penerimaan MQTT.
+    print("POWER HISTORY DATABASE ERROR saat startup:", error)
+    power_history = []
+
 
 def update_power_history(data):
-    """
-    Menyimpan total active power dari setiap paket MQTT
-    untuk kebutuhan grafik realtime.
-
-    Data PZEM:
-        total_power = Watt
-
-    Data untuk Chart.js:
-        value = kW
-    """
-
+    """Memperbarui cache RAM dan menyimpan titik power ke SQLite."""
     raw_power = data.get("total_power")
 
     try:
@@ -222,11 +358,11 @@ def update_power_history(data):
     except (TypeError, ValueError):
         return
 
-    # Jangan simpan nilai NaN / infinity
+    # Jangan simpan nilai NaN / infinity.
     if not math.isfinite(power_watt):
         return
 
-    # Ambil jam dari timestamp ESP32
+    # Ambil jam dari timestamp ESP32.
     timestamp = str(data.get("timestamp") or "")
     parts = timestamp.split()
 
@@ -234,18 +370,27 @@ def update_power_history(data):
         time_label = parts[-1]
     else:
         time_label = time.strftime("%H:%M:%S")
+        timestamp = time_label
 
-    # Konversi Watt → kW
-    power_kw = power_watt / 1000
+    # Konversi Watt menjadi kW.
+    power_kw = round(power_watt / 1000, 3)
 
-    power_history.append({
+    record = {
         "time": time_label,
-        "value": round(power_kw, 3)
-    })
+        "value": power_kw
+    }
 
-    # Batasi history agar tidak terus membesar
+    # Cache RAM tetap diperbarui agar realtime chart tidak bergantung
+    # pada keberhasilan penulisan SQLite.
+    power_history.append(record)
     if len(power_history) > MAX_POWER_HISTORY:
         del power_history[:-MAX_POWER_HISTORY]
+
+    # Simpan ke persistent storage. Jika gagal, realtime tetap berjalan.
+    try:
+        save_power_history_record(timestamp, time_label, power_kw)
+    except (sqlite3.Error, OSError) as error:
+        print("POWER HISTORY DATABASE ERROR saat menyimpan:", error)
 
 # =========================================================
 # LOAD PROFILE
@@ -482,6 +627,7 @@ def get_latest_data():
     return jsonify({
 
         **latest_data,
+         "shift": get_current_shift(),
 
         **get_connection_status(),
 
